@@ -2,6 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="말꼬리잡기">
+<meta name="theme-color" content="#0b0a10">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
 <title>말꼬리잡기</title>
 
@@ -27,6 +34,7 @@ img.pi{user-select:none;-webkit-user-drag:none}
 [hidden]{display:none!important}
 .chrome{background:linear-gradient(180deg,#fff7c2 0%,#ffd23a 38%,#ff8a00 60%,#ffd96a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3a0c00;filter:drop-shadow(0 4px 0 #7a1a00) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+input[type=search]{-webkit-appearance:none;appearance:none}input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
 </style>
 </head>
 <body class="intro">
@@ -108,10 +116,10 @@ body.intro{background:var(--ob)}
  <div class="in">
   <header class="hero"><div class="bosses"><img class="b2" src="img/shark_attack.webp" alt=""><img class="b1" src="img/croc_win.webp" alt=""><img class="b3" src="img/eagle_idle.webp" alt=""></div><div class="emb" id="emb"></div>
    <div class="ttl"><span class="kick">악의 무리 토벌전</span><h1>말꼬리잡기</h1><p>말꼬리를 잡아 <b>놈들을 쓰러뜨려라</b></p></div></header>
-  <section class="card2"><h2><i><span>Ⅰ</span></i>이름<small>캐릭터의 이름이 돼요</small></h2><input id="nick" maxlength="8" placeholder="닉네임 입력" autocomplete="off"></section>
+  <section class="card2"><h2><i><span>Ⅰ</span></i>이름<small>캐릭터의 이름이 돼요</small></h2><input id="nick" type="search" name="kk_nick" maxlength="8" placeholder="닉네임 입력" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true"></section>
   <section class="card2"><h2><i><span>Ⅱ</span></i>전사 선택</h2><div class="pick4" id="myChars"></div></section>
   <section class="card2"><h2><i><span>Ⅲ</span></i>출정<small>최대 4명</small></h2>
-   <div class="go2"><button id="mkRoom">방 만들기</button><div class="or">또는</div><div class="joinrow"><input id="code" maxlength="4" placeholder="받은 방 코드 4자리" autocomplete="off" autocapitalize="off" aria-label="방 코드"><button id="joinBtn">참가</button></div></div>
+   <div class="go2"><button id="mkRoom">방 만들기</button><div class="or">또는</div><div class="joinrow"><input id="code" type="search" name="kk_code" maxlength="4" placeholder="받은 방 코드 4자리" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" aria-label="방 코드"><button id="joinBtn">참가</button></div></div>
   </section>
   <div id="lobbyMsg"></div>
   <p class="credit" id="dictState">사전 불러오는 중…</p>
@@ -183,7 +191,7 @@ body.intro{background:var(--ob)}
   <section class="card2 codecard" id="codeBox"><small>방 코드</small><b id="codeTxt"></b><button class="ic" id="copyBtn">복사</button><div class="rmode" id="rmode"></div></section>
   <section class="card2"><h2>출전 전사<small id="pCount"></small></h2><div class="slots" id="roster"></div></section>
  </div>
- <div class="rfoot"><div><form class="chatrow" id="chatForm" autocomplete="off"><input id="chatIn" maxlength="40" placeholder="한마디 하기" aria-label="채팅" enterkeyhint="send"><button>보내기</button></form><button id="startBtn">전투 개시</button><p id="roomMsg"></p></div></div>
+ <div class="rfoot"><div><form class="chatrow" id="chatForm" autocomplete="off"><input id="chatIn" type="search" name="kk_chat" maxlength="40" placeholder="한마디 하기" aria-label="채팅" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true"><button>보내기</button></form><button id="startBtn">전투 개시</button><p id="roomMsg"></p></div></div>
  <div class="sheet" id="sheet" hidden><div>
   <h3>게임 모드</h3><div class="seg" id="modes"><button data-mode="duel">1:1 대결<small>개인전 · 제시어 라운드</small></button><button data-mode="coop">협동 보스전<small>3단계 보스 버티기</small></button></div>
   <div id="roundBox"><h3>라운드 수</h3><div class="seg" id="roundSel"></div><small>라운드 수만큼 글자가 있는 제시어가 뽑혀요. 예: 3라운드 → 「민들레」</small></div>
@@ -363,7 +371,7 @@ html.ingame body{position:fixed;inset:0;width:100%}
  <div class="hrow" id="hrow"></div>
  <div class="gapf"></div>
  <div class="msg" id="msg"></div>
- <form class="ibar off" id="inForm" autocomplete="off"><div class="top2"><span class="tab" id="tab">잠시만요</span></div><div class="row2"><input id="inWord" autocomplete="off" enterkeyhint="send" aria-label="단어 입력"><button class="send" id="inBtn">보내기</button></div></form>
+ <form class="ibar off" id="inForm" autocomplete="off"><div class="top2"><span class="tab" id="tab">잠시만요</span></div><div class="row2"><input id="inWord" type="search" name="kk_word" autocomplete="off" enterkeyhint="send" aria-label="단어 입력" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true"><button class="send" id="inBtn">보내기</button></div></form>
 </div></main>
 
 <style>
