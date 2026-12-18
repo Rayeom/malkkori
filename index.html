@@ -357,6 +357,29 @@ html.ingame body{position:fixed;inset:0;width:100%}
 #game.short .ibar .tab{font-size:12px;padding:1px 8px}
 #game.short .ibar input{min-height:44px;font-size:20px;border-radius:12px}
 #game.short .ibar .send{min-height:44px;min-width:72px;font-size:17px;border-radius:12px}
+
+/* ── 게임 전용 한글 키보드 (아이폰 자판 모양) ── */
+.kb{flex:none;background:#d3d5dc;padding:7px 3px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:11px;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
+.kb[hidden]{display:none}
+.kr{display:flex;gap:6px;padding:0 0}
+.kr.r2{padding:0 calc((100% - 6px*9) / 20)}
+.k{flex:1;min-width:0;height:43px;min-height:0;padding:0;border-radius:6px;background:#fff;color:#000;font:400 23px/1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 1px 0 #898a8d;display:grid;place-items:center;transition:none}
+.k:active{transform:none}
+.k.dn{background:#c8cbd2}
+.k.fn{background:#abb0bb;color:#000}.k.fn.dn{background:#fff}
+.r3 .sh,.r3 .del{flex:1.35}.r3 .sh{margin-right:8px}.r3 .del{margin-left:8px}
+.k.sh.on{background:#fff}
+.r4 .clr{flex:2.2;font-size:15px}
+.r4 .sp{flex:5.2;font-size:15px;color:#555}
+.r4 .go{flex:2.4;background:#2f7bf6;color:#fff;font-size:16px;font-weight:600}
+.r4 .go.dn{background:#abb0bb}
+.kbpop{position:absolute;z-index:40;transform:translate(-50%,-100%);margin-top:-4px;min-width:52px;height:58px;padding:0 6px;border-radius:10px;background:#fff;color:#000;display:grid;place-items:center;font:400 34px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);pointer-events:none}
+.kbpop[hidden]{display:none}
+#game.kbmode .ibar{padding-bottom:8px;border-radius:18px 18px 0 0}
+#game.kbmode .ibar input{pointer-events:none;caret-color:transparent}
+#game.kbmode .ibar input::-webkit-search-cancel-button{display:none}
+#game.kbmode .ibar .row2::after{content:none}
+#game.kbmode .ibar .send{display:none}
 </style>
 <main id="game" hidden><div class="col">
  <div class="gtop"><button class="ic" id="gExit" aria-label="나가기">‹</button><div class="prog" id="prog"></div><button class="ic" id="snd" aria-pressed="true">소리</button></div>
@@ -372,6 +395,7 @@ html.ingame body{position:fixed;inset:0;width:100%}
  <div class="gapf"></div>
  <div class="msg" id="msg"></div>
  <form class="ibar off" id="inForm" autocomplete="off"><div class="top2"><span class="tab" id="tab">잠시만요</span></div><div class="row2"><input id="inWord" type="search" name="kk_word" autocomplete="off" enterkeyhint="send" aria-label="단어 입력" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true"><button class="send" id="inBtn">보내기</button></div></form>
+ <div class="kb" id="kb" hidden></div><div class="kbpop" id="kbPop" hidden></div>
 </div></main>
 
 <style>
@@ -645,6 +669,40 @@ const onState=m=>{if(!NET||NET.host||m.peer!==NET.hostPeer)return;const v=m.data
 const onAct=m=>{if(NET?.host&&!(m.isMe&&m.sameTab))H.act(m.peer,m.data)};
 const send=(pid,a)=>{if(LOCAL||NET?.host)H.act(pid,a);else NET?.R.emit('act',a).catch(()=>msgTo(pid,'보내지 못했어요. 다시 눌러 주세요.'))};
 
+// ── 한글 자모 조합기 (두벌식) ── 누른 자모 목록 → 완성된 글자
+const HG=(()=>{
+ const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+ const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+ const VV={'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ'};
+ const CC={'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ'};
+ const isC=k=>CHO.includes(k),isV=k=>JUNG.includes(k);
+ const syl=(c,v,j)=>{if(c&&v)return String.fromCharCode(0xAC00+(CHO.indexOf(c)*21+JUNG.indexOf(v))*28+JONG.indexOf(j||''));return (c||'')+(v||'')+(j||'')};
+ // keys: 자모 하나하나(또는 공백 등 다른 글자)의 배열
+ function compose(keys){let out='',c=null,v=null,j=[];
+  const jj=()=>j.length===2?CC[j[0]+j[1]]:(j[0]||'');
+  const flush=()=>{if(c||v)out+=syl(c,v,jj());c=null;v=null;j=[]};
+  for(const k of keys){
+   if(isC(k)){
+    if(c&&v&&!j.length){if(JONG.includes(k))j=[k];else{flush();c=k}}
+    else if(c&&v&&j.length===1&&CC[j[0]+k])j=[j[0],k];
+    else{flush();c=k}
+   }else if(isV(k)){
+    if(j.length){const mv=j.pop();const keepJ=j;const pc=c,pv=v;out+=syl(pc,pv,keepJ.length?keepJ[0]:'');c=mv;v=k;j=[]}
+    else if(v&&VV[v+k])v=VV[v+k];
+    else if(c&&!v)v=k;
+    else{flush();v=k}
+   }else{flush();out+=k}
+  }
+  flush();return out}
+ // 글자 → 자모 키 목록 (밖에서 입력칸 내용이 바뀌었을 때 되돌리기용)
+ const SPLITV=Object.fromEntries(Object.entries(VV).map(([a,b])=>[b,[...a]]));
+ const SPLITC=Object.fromEntries(Object.entries(CC).map(([a,b])=>[b,[...a]]));
+ function decompose(s){const keys=[];for(const ch of s){const n=ch.charCodeAt(0)-0xAC00;
+   if(n>=0&&n<11172){const ci=Math.floor(n/588),vi=Math.floor(n%588/28),ji=n%28;keys.push(CHO[ci]);const v=JUNG[vi];keys.push(...(SPLITV[v]||[v]));const jg=JONG[ji];if(jg)keys.push(...(SPLITC[jg]||[jg]))}
+   else if(SPLITV[ch])keys.push(...SPLITV[ch]);else if(SPLITC[ch])keys.push(...SPLITC[ch]);else keys.push(ch)}
+  return keys}
+ return{compose,decompose}
+})();
 // ---------- 무대 배경 (먼 풍경) ----------
 const seeded=n=>{let x=n;return()=>(x=(x*16807)%2147483647)/2147483647};
 const FAR={
@@ -778,9 +836,9 @@ const panel=(co,play,cur,me)=>{
  $('tab').textContent=mode==='word'?'내 차례!':mode==='hint'?`힌트 보내기 → ${cur.name}`:S.phase==='banner'?'곧 시작해요':me<0?'관전 중':boss?'보스 차례':'잠시만요';
  f.className='ibar '+mode;
  inp.placeholder=mode==='word'?(n?`'${n.join("'·'")}'(으)로 시작${S.nlen?` · ${S.nlen}글자`:''}`:'단어 입력'):mode==='hint'?(play?'도와줄 단어를 보내요':'보스 차례가 끝나면 보낼 수 있어요'):'';
- inp.disabled=false;inp.readOnly=false;btn.disabled=mode==='off'||(mode==='hint'&&!play);btn.textContent=mode==='hint'?'힌트':'보내기';
+ inp.disabled=false;inp.readOnly=KBON;btn.disabled=mode==='off'||(mode==='hint'&&!play);btn.textContent=mode==='hint'?'힌트':'보내기';
  f.dataset.mode=mode;f.dataset.pid=mode==='off'?'':S.players[me].pid;
- if(mode!==lastMode){if(mode==='word'&&document.activeElement!==inp)inp.focus({preventScroll:true});if(mode!=='hint')$('msg').textContent='';lastMode=mode}
+ if(mode!==lastMode){if(mode==='word'&&!KBON&&document.activeElement!==inp)inp.focus({preventScroll:true});if(mode!=='hint')$('msg').textContent='';lastMode=mode}
  // 힌트: 글자판 바로 아래, 모두에게 보이고 차례인 사람만 누름
  const hs=S.hints||[];
  $('hrow').innerHTML=hs.map((h,k)=>`<button class="chip" data-adopt="${k}" ${mode==='word'?'':'disabled'} aria-label="힌트 ${esc(h.w)}">${esc(h.w)}</button>`).join('');
@@ -799,9 +857,39 @@ setInterval(()=>{if(!S||$('game').hidden)return;
  const ms=Math.max(0,S.deadline-Date.now()),sec=Math.ceil(ms/1000);$('tFill').style.width=(ms/(S.limit*1000)*100)+'%';$('tTxt').textContent=(ms/1000).toFixed(1)+'초';$('tFill').parentElement.classList.toggle('low',sec<=3);
  if(sec!==lastSec){lastSec=sec;if(sec<=3&&sec>0&&S.players[S.turn]?.pid===NET?.myPeer)SFX.tick()}},100);
 // 키보드가 올라와도 입력창이 바로 위에 붙도록 화면 높이를 맞춤
+// ── 게임 전용 한글 키보드 (휴대폰에서만) ──
+const KBON=matchMedia('(pointer:coarse)').matches||/[?&]kb=1/.test(location.search);
+{const kb=$('kb'),inp=$('inWord');
+ const R1='ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ',R1S='ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖ',R2='ㅁㄴㅇㄹㅎㅗㅓㅏㅣ',R3='ㅋㅌㅊㅍㅠㅜㅡ';
+ const key=(c,cls='')=>`<button type="button" class="k ${cls}" data-k="${c}">${c}</button>`;
+ const DEL='<svg viewBox="0 0 28 20" width="26" height="19"><path d="M9 1h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L1 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 6l8 8M21 6l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+ const SH='<svg viewBox="0 0 20 20" width="20" height="20"><path d="M10 2L2 11h4.5v7h7v-7H18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+ const SHON='<svg viewBox="0 0 20 20" width="20" height="20"><path d="M10 2L2 11h4.5v7h7v-7H18z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+ let shift=false,keys=[],last='',rep=0,repT=0;
+ const draw=()=>{kb.innerHTML=`<div class="kr">${[...(shift?R1S:R1)].map(c=>key(c)).join('')}</div><div class="kr r2">${[...R2].map(c=>key(c)).join('')}</div><div class="kr r3"><button type="button" class="k fn sh${shift?' on':''}" data-k="shift" aria-label="쌍자음">${shift?SHON:SH}</button>${[...R3].map(c=>key(c)).join('')}<button type="button" class="k fn del" data-k="del" aria-label="지우기">${DEL}</button></div><div class="kr r4"><button type="button" class="k fn clr" data-k="clr">전체 지움</button><button type="button" class="k sp" data-k="sp">간격</button><button type="button" class="k go" data-k="go">보내기</button></div>`};
+ const sync=()=>{if(inp.value!==last)keys=HG.decompose(inp.value)};
+ const apply=()=>{let v=HG.compose(keys);while(v.length>12){keys.pop();v=HG.compose(keys)}inp.value=v;last=v;inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ const press=k=>{sync();
+  if(k==='del'){keys.pop();apply();return}
+  if(k==='clr'){keys=[];apply();return}
+  if(k==='go'){$('inForm').requestSubmit();setTimeout(()=>{if(!inp.value){keys=[];last=''}},0);return}
+  if(k==='shift'){shift=!shift;draw();return}
+  keys.push(k==='sp'?' ':k);apply();if(shift){shift=false;draw()}};
+ const pop=$('kbPop');
+ const stopRep=()=>{clearTimeout(repT);clearInterval(rep);rep=0;repT=0};
+ kb.addEventListener('pointerdown',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();b.classList.add('dn');
+  const k=b.dataset.k;
+  if(b.classList.contains('k')&&!b.classList.contains('fn')&&k.length===1){const r=b.getBoundingClientRect(),g=$('game').getBoundingClientRect();pop.textContent=k;pop.style.left=(r.left-g.left+r.width/2)+'px';pop.style.top=(r.top-g.top)+'px';pop.hidden=false}
+  press(k);if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}
+  if(k==='del'){stopRep();repT=setTimeout(()=>{rep=setInterval(()=>press('del'),70)},420)}});
+ const up=e=>{kb.querySelectorAll('.dn').forEach(x=>x.classList.remove('dn'));pop.hidden=true;stopRep()};
+ kb.addEventListener('pointerup',up);kb.addEventListener('pointercancel',up);kb.addEventListener('pointerleave',up);
+ kb.addEventListener('contextmenu',e=>e.preventDefault());
+ if(KBON){$('game').classList.add('kbmode');kb.hidden=false;inp.readOnly=true;inp.setAttribute('inputmode','none');inp.tabIndex=-1;draw()}
+}
 $('game').addEventListener('mousedown',e=>{if(e.target.closest('#inBtn,#hrow button')&&document.activeElement===$('inWord'))e.preventDefault()});
 {const vv=window.visualViewport;let raf=0,lh=0,lt=-1;
- const fit=()=>{raf=0;const h=Math.round(vv?vv.height:innerHeight),t=Math.round(vv?vv.offsetTop:0);if(h===lh&&t===lt)return;lh=h;lt=t;const r=document.documentElement.style;r.setProperty('--app-h',h+'px');r.setProperty('--app-top',t+'px');$('game').classList.toggle('short',h<640)};
+ const fit=()=>{raf=0;const h=Math.round(vv?vv.height:innerHeight),t=Math.round(vv?vv.offsetTop:0);if(h===lh&&t===lt)return;lh=h;lt=t;const r=document.documentElement.style;r.setProperty('--app-h',h+'px');r.setProperty('--app-top',t+'px');$('game').classList.toggle('short',h-(KBON?($('kb').offsetHeight||230):0)<(KBON?560:640))};
  const q=()=>{if(!raf)raf=requestAnimationFrame(fit)};
  vv?.addEventListener('resize',q);vv?.addEventListener('scroll',q);addEventListener('resize',q);fit();
  // 게임 중에는 페이지 자체가 밀려 올라가지 않게 되돌림
